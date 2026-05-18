@@ -16,7 +16,7 @@ namespace StructuraldesignKitTesting
     public class EC5CrossSectionTest
     {
 
-        private static string TestFilePath = @"C:\Users\Guillaume Caussarieu\source\repos\StructuralDesignKit_Timber\StructuraldesignKitTesting\TestData\Test_CrossSections.xlsx";
+        private static string TestFilePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"TestData\Test_CrossSections.xlsx");
         private static Excel.Application XlApp = new Excel.Application();
 
 		#region TestFunctions

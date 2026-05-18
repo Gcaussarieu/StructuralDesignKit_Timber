@@ -37,4 +37,10 @@
     <ProjectReference Include="..\StructuralDesignKitLibrary\StructuralDesignKitLibrary.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="TestData\Test_CrossSections.xlsx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>
