@@ -1,4 +1,4 @@
-﻿using Microsoft.Office.Interop.Excel;
+using Microsoft.Office.Interop.Excel;
 using StructuralDesignKitLibrary.Materials;
 using Xunit;
 using Excel = Microsoft.Office.Interop.Excel;
@@ -7,7 +7,6 @@ using StructuralDesignKitLibrary;
 using StructuralDesignKitLibrary.EC5;
 using System.Globalization;
 using System.Reflection;
-using Dlubal.WS.Rfem6.Model;
 using System.IO;
 using System;
 using StructuralDesignKitLibrary.CrossSections.Interfaces;

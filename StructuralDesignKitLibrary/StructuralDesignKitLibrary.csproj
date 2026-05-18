@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -33,19 +33,14 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
+  <PropertyGroup>
+    <RFEM5Installed Condition="'$(RFEM5Installed)' == '' and Exists('U:\Desktop\Temp dev data\Dlubal.RFEM5.dll')">true</RFEM5Installed>
+    <RFEM5Installed Condition="'$(RFEM5Installed)' == ''">false</RFEM5Installed>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RFEM5Installed)' == 'true'">
+    <DefineConstants>$(DefineConstants);RFEM5_INSTALLED</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Dlubal.DynamPro, Version=1.0.0.0, Culture=neutral, PublicKeyToken=ad96acf4bd703704, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <EmbedInteropTypes>False</EmbedInteropTypes>
-      <HintPath>U:\Desktop\Temp dev data\Dlubal.DynamPro.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Dlubal.RFEM5, Version=5.7.0.0, Culture=neutral, PublicKeyToken=f22b2f92593d105e, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <EmbedInteropTypes>False</EmbedInteropTypes>
-      <HintPath>U:\Desktop\Temp dev data\Dlubal.RFEM5.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
     <Reference Include="Ed.Eto, Version=1.0.0.0, Culture=neutral, PublicKeyToken=552281e97c755530, processorArchitecture=MSIL">
       <HintPath>..\packages\RhinoCommon.8.24.25281.15001\lib\net48\Ed.Eto.dll</HintPath>
     </Reference>
@@ -134,7 +129,8 @@
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
-    <PostBuildEvent>Copy "$(TargetPath)" "C:\Users\jjs\AppData\Roaming\Grasshopper\Libraries\StructuralDesignKitLibrary.gha"</PostBuildEvent>
+    <PostBuildEvent>
+    </PostBuildEvent>
   </PropertyGroup>
   <Import Project="..\packages\RhinoCommon.8.24.25281.15001\build\net48\RhinoCommon.targets" Condition="Exists('..\packages\RhinoCommon.8.24.25281.15001\build\net48\RhinoCommon.targets')" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
