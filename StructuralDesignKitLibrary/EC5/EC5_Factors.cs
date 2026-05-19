@@ -1,4 +1,4 @@
-﻿using StructuralDesignKitLibrary.CrossSections;
+using StructuralDesignKitLibrary.CrossSections;
 using StructuralDesignKitLibrary.CrossSections.Interfaces;
 using StructuralDesignKitLibrary.Materials;
 using StructuralDesignKitLibrary.EC5;
@@ -130,31 +130,34 @@ namespace StructuralDesignKitLibrary.EC5
 		// Values according to DIN EN 1995-1-1 
 		public static double Ym(TimberType timberType)
 		{
-			double ym = 0;
-			switch (timberType)
-			{
-				case TimberType.Softwood:
-					ym = 1.3;
-					break;
-				case TimberType.Hardwood:
-					ym = 1.3;
-					break;
-				case TimberType.Glulam:
-					ym = 1.3;
-					break;
-				case TimberType.LVL:
-					ym = 1.3;
-					break;
-				case TimberType.Baubuche:
-					ym = 1.3;
-					break;
+			double ym = 1.3;
+			EC5_Utilities.NationalAnnex na = EC5_Settings.ActiveNationalAnnex;
 
-				case TimberType.OSB:
-					ym = 1.3;
-					break;
-				default:
-					ym = 1.3;
-					break;
+			if (na == EC5_Utilities.NationalAnnex.Standard || na == EC5_Utilities.NationalAnnex.UK_BS)
+			{
+				switch (timberType)
+				{
+					case TimberType.Softwood:
+					case TimberType.Hardwood:
+					case TimberType.Baubuche:
+						ym = 1.3;
+						break;
+					case TimberType.Glulam:
+						ym = 1.25;
+						break;
+					case TimberType.LVL:
+					case TimberType.OSB:
+						ym = 1.2;
+						break;
+					default:
+						ym = 1.3;
+						break;
+				}
+			}
+			else if (na == EC5_Utilities.NationalAnnex.Germany_DIN)
+			{
+				// In Germany DIN EN 1995-1-1/NA, Ym is 1.3 for solid timber, glulam, LVL, OSB, etc.
+				ym = 1.3;
 			}
 
 			return ym;
@@ -336,33 +339,50 @@ namespace StructuralDesignKitLibrary.EC5
 		public static double Kcr(IMaterial material)
 		{
 			double kcr = 1;
+			EC5_Utilities.NationalAnnex na = EC5_Settings.ActiveNationalAnnex;
 
 			IMaterialTimber timber;
 			if (material is IMaterialTimber)
 			{
 				timber = (IMaterialTimber)material;
-				switch (timber.Type)
+
+				if (na == EC5_Utilities.NationalAnnex.Standard || na == EC5_Utilities.NationalAnnex.UK_BS)
 				{
-					case EC5_Utilities.TimberType.Softwood:
-						//DIN EN 1995-1 NA-DE: Annotation to 6.1.7(2) for Softwood
-						kcr = 2.0 / timber.Fvk;
-						break;
-					case EC5_Utilities.TimberType.Hardwood:
-						kcr = 0.67;
-						break;
-					case EC5_Utilities.TimberType.Glulam:
-						//DIN EN 1995-1 NA-DE: Annotation to 6.1.7(2) for Glulam
-						kcr = 2.5 / timber.Fvk;
-						break;
-					case EC5_Utilities.TimberType.LVL:
-						kcr = 1;
-						break;
-					case EC5_Utilities.TimberType.Baubuche:
-						kcr = 1;
-						break;
-					case EC5_Utilities.TimberType.OSB:
-						kcr = 1;
-						break;
+					switch (timber.Type)
+					{
+						case EC5_Utilities.TimberType.Softwood:
+						case EC5_Utilities.TimberType.Hardwood:
+						case EC5_Utilities.TimberType.Glulam:
+							kcr = 0.67;
+							break;
+						case EC5_Utilities.TimberType.LVL:
+						case EC5_Utilities.TimberType.Baubuche:
+						case EC5_Utilities.TimberType.OSB:
+							kcr = 1.0;
+							break;
+					}
+				}
+				else if (na == EC5_Utilities.NationalAnnex.Germany_DIN)
+				{
+					switch (timber.Type)
+					{
+						case EC5_Utilities.TimberType.Softwood:
+							//DIN EN 1995-1 NA-DE: Annotation to 6.1.7(2) for Softwood
+							kcr = 2.0 / timber.Fvk;
+							break;
+						case EC5_Utilities.TimberType.Hardwood:
+							kcr = 0.67;
+							break;
+						case EC5_Utilities.TimberType.Glulam:
+							//DIN EN 1995-1 NA-DE: Annotation to 6.1.7(2) for Glulam
+							kcr = 2.5 / timber.Fvk;
+							break;
+						case EC5_Utilities.TimberType.LVL:
+						case EC5_Utilities.TimberType.Baubuche:
+						case EC5_Utilities.TimberType.OSB:
+							kcr = 1.0;
+							break;
+					}
 				}
 			}
 

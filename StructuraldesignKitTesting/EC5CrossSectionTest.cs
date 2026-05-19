@@ -68,6 +68,63 @@ namespace StructuraldesignKitTesting
 			Assert.Equal(expected, actual, 2);
 		}
 
+		[Fact]
+		public void NationalAnnexFactorsTest()
+		{
+			// Save current setting to restore at the end
+			var originalAnnex = EC5_Settings.ActiveNationalAnnex;
+
+			try
+			{
+				// --- 1. Test Standard / UK Annex ---
+				EC5_Settings.ActiveNationalAnnex = EC5_Utilities.NationalAnnex.UK_BS;
+				
+				// Material Safety Factors (Ym)
+				Assert.Equal(1.3, EC5_Factors.Ym(EC5_Utilities.TimberType.Softwood));
+				Assert.Equal(1.25, EC5_Factors.Ym(EC5_Utilities.TimberType.Glulam));
+				Assert.Equal(1.2, EC5_Factors.Ym(EC5_Utilities.TimberType.LVL));
+				Assert.Equal(1.2, EC5_Factors.Ym(EC5_Utilities.TimberType.OSB));
+
+				// Crack factors (Kcr)
+				// Softwood (e.g. C24 with Fvk = 4.0) -> UK NA should be 0.67
+				var c24softwood = new MaterialTimberSoftwood("C24");
+				Assert.Equal(0.67, EC5_Factors.Kcr(c24softwood));
+
+				// Glulam (e.g. GL24h with Fvk = 3.5) -> UK NA should be 0.67
+				var gl24h = new MaterialTimberGlulam("GL24h");
+				Assert.Equal(0.67, EC5_Factors.Kcr(gl24h));
+
+				// LVL -> UK NA should be 1.0
+				var lvlGeneric = new MaterialTimberGeneric("LVL_Gen", EC5_Utilities.TimberType.LVL, 30, 30, 20, 0.6, 25, 4, 4.0, 1.0, 14000, 300, 500, 11600, 400, 500, 480, 0.7, 0.7);
+				Assert.Equal(1.0, EC5_Factors.Kcr(lvlGeneric));
+
+
+				// --- 2. Test Germany DIN Annex ---
+				EC5_Settings.ActiveNationalAnnex = EC5_Utilities.NationalAnnex.Germany_DIN;
+
+				// Material Safety Factors (Ym)
+				Assert.Equal(1.3, EC5_Factors.Ym(EC5_Utilities.TimberType.Softwood));
+				Assert.Equal(1.3, EC5_Factors.Ym(EC5_Utilities.TimberType.Glulam));
+				Assert.Equal(1.3, EC5_Factors.Ym(EC5_Utilities.TimberType.LVL));
+				Assert.Equal(1.3, EC5_Factors.Ym(EC5_Utilities.TimberType.OSB));
+
+				// Crack factors (Kcr)
+				// Softwood (C24 with Fvk = 4.0) -> Germany NA should be 2.0 / 4.0 = 0.50
+				Assert.Equal(0.50, EC5_Factors.Kcr(c24softwood));
+
+				// Glulam (GL24h with Fvk = 3.5) -> Germany NA should be 2.5 / 3.5 = 0.714
+				Assert.Equal(2.5 / 3.5, EC5_Factors.Kcr(gl24h), 4);
+
+				// LVL -> Germany NA should be 1.0
+				Assert.Equal(1.0, EC5_Factors.Kcr(lvlGeneric));
+			}
+			finally
+			{
+				// Restore original setting
+				EC5_Settings.ActiveNationalAnnex = originalAnnex;
+			}
+		}
+
 		#endregion
 
 		#region Data
@@ -78,14 +135,14 @@ namespace StructuraldesignKitTesting
 
             var ws = GetDataFromExcelTab("TensionParallelToGrain");
 
-            Range cell = ws.Cells[3, 1];
+            Range cell = (Range)ws.Cells[3, 1];
             while (cell.Value2 != null)
             {
                 int b = (int)cell.Value2;
                 int h = (int)cell.Offset[0, 1].Value2;
-                IMaterialTimber mat = StructuralDesignKitExcel.ExcelHelpers.GetTimberMaterialFromTag(cell.Offset[0, 2].Value2);
+                IMaterialTimber mat = StructuralDesignKitExcel.ExcelHelpers.GetTimberMaterialFromTag((string)cell.Offset[0, 2].Value2);
                 var CS = new StructuralDesignKitLibrary.CrossSections.CrossSectionRectangular(b, h, mat);
-                double stress = CS.ComputeNormalStress(cell.Offset[0, 3].Value2);
+                double stress = CS.ComputeNormalStress((double)cell.Offset[0, 3].Value2);
                 double kh = EC5_Factors.Kh_Tension(mat.Type, CS.B, CS.H);
                 double kmod = (double)cell.Offset[0, 4].Value2;
                 double Ym = (double)cell.Offset[0, 5].Value2;
@@ -105,14 +162,14 @@ namespace StructuraldesignKitTesting
 
             var ws = GetDataFromExcelTab("CompressionParallelToGrain");
 
-            Range cell = ws.Cells[3, 1];
+            Range cell = (Range)ws.Cells[3, 1];
             while (cell.Value2 != null)
             {
                 int b = (int)cell.Value2;
                 int h = (int)cell.Offset[0, 1].Value2;
-                IMaterialTimber mat = StructuralDesignKitExcel.ExcelHelpers.GetTimberMaterialFromTag(cell.Offset[0, 2].Value2);
+                IMaterialTimber mat = StructuralDesignKitExcel.ExcelHelpers.GetTimberMaterialFromTag((string)cell.Offset[0, 2].Value2);
                 var CS = new StructuralDesignKitLibrary.CrossSections.CrossSectionRectangular(b, h, mat);
-                double stress = CS.ComputeNormalStress(cell.Offset[0, 3].Value2);
+                double stress = CS.ComputeNormalStress((double)cell.Offset[0, 3].Value2);
                 double kmod = (double)cell.Offset[0, 4].Value2;
                 double Ym = (double)cell.Offset[0, 5].Value2;
                 double ratio = (double)cell.Offset[0, 6].Value2;
@@ -131,15 +188,15 @@ namespace StructuraldesignKitTesting
 
 			var ws = GetDataFromExcelTab("Bending_6.1.6");
 
-			Range cell = ws.Cells[3, 1];
+			Range cell = (Range)ws.Cells[3, 1];
 			while (cell.Value2 != null)
 			{
 				int b = (int)cell.Value2;
 				int h = (int)cell.Offset[0, 1].Value2;
-				IMaterialTimber mat = StructuralDesignKitExcel.ExcelHelpers.GetTimberMaterialFromTag(cell.Offset[0, 2].Value2);
+				IMaterialTimber mat = StructuralDesignKitExcel.ExcelHelpers.GetTimberMaterialFromTag((string)cell.Offset[0, 2].Value2);
 				var CS = new StructuralDesignKitLibrary.CrossSections.CrossSectionRectangular(b, h, mat);
-				double stressMy = CS.ComputeStressBendingY(cell.Offset[0, 3].Value2);
-				double stressMz = CS.ComputeStressBendingZ(cell.Offset[0, 4].Value2);
+				double stressMy = CS.ComputeStressBendingY((double)cell.Offset[0, 3].Value2);
+				double stressMz = CS.ComputeStressBendingZ((double)cell.Offset[0, 4].Value2);
 				double kmod = (double)cell.Offset[0, 5].Value2;
 				double Ym = (double)cell.Offset[0, 6].Value2;
 				double ratio = (double)cell.Offset[0, 7].Value2;

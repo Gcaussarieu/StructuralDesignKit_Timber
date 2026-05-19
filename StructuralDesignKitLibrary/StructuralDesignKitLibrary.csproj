@@ -105,6 +105,7 @@
     <Compile Include="EC5\EC5_CrossSectionCLTChecks.cs" />
     <Compile Include="EC5\EC5_CrossSectionCheck.cs" />
     <Compile Include="EC5\EC5_Factors.cs" />
+    <Compile Include="EC5\EC5_Settings.cs" />
     <Compile Include="EC5\EC5_Utilities.cs" />
     <Compile Include="Materials\Interfaces\IMaterialPanel.cs" />
     <Compile Include="Materials\Interfaces\IMaterialTimber.cs" />
