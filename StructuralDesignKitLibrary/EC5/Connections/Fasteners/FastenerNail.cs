@@ -356,6 +356,11 @@ namespace StructuralDesignKitLibrary.Connections.Fasteners
 		{
 			List<double> memberThickness = new List<double>();
 
+			// UKNA §NA.2.9: EN 1995-1-1 §8.3.1.2(7) (splitting-sensitive species thickness rule) shall NOT be applied in the UK
+			if (EC5_Settings.ActiveNationalAnnex == EC5_Utilities.NationalAnnex.UK_BS)
+			{
+				SpecieSensitiveToSplitting = false;
+			}
 
 			if (!SpecieSensitiveToSplitting)
 			{
@@ -420,7 +425,7 @@ namespace StructuralDesignKitLibrary.Connections.Fasteners
 				}
 				else if (timber.Type == TimberType.OSB)
 				{
-					if (Predrilled)
+					if (Predrilled && EC5_Settings.ActiveNationalAnnex == EC5_Utilities.NationalAnnex.Germany_DIN)
 					{
 						//DIN EN 1995-1-1 (NA.17) eq (NA.127)
 						Fhk = 50 * Math.Pow(Diameter, -0.6) * Math.Pow(thickness, 0.2);
@@ -641,15 +646,18 @@ namespace StructuralDesignKitLibrary.Connections.Fasteners
 				var CastConnection = connection as ITimberTimberShear;
 				if (CastConnection.Timber1.Type == TimberType.OSB || CastConnection.Timber2.Type == TimberType.OSB)
 				{
-					//According to DIN EN 1995-1-1 (NA.13) -> for OSB plates, the edge distances can be reduced to 7d for loaded edge and 3d for unloaded edge
-					//Nail spacing can be factored with 0.85 according to EN 1995-1-1 §8.3.1.3 (1)
-
+					// EN 1995-1-1 §8.3.1.3(1): Nail spacings (a1, a2) multiplied by 0.85; end/edge distances remain Table 8.2 for timber
 					a1min *= 0.85;
 					a2min *= 0.85;
-					a3tmin = 7 * Diameter;
-					a3cmin = 3 * Diameter;
-					a4tmin = 7 * Diameter;
-					a4cmin = 3 * Diameter;
+
+					if (EC5_Settings.ActiveNationalAnnex == EC5_Utilities.NationalAnnex.Germany_DIN)
+					{
+						// DIN EN 1995-1-1/NA (NA.13): OSB panel edge distances 7d (loaded) and 3d (unloaded)
+						a3tmin = 7 * Diameter;
+						a3cmin = 3 * Diameter;
+						a4tmin = 7 * Diameter;
+						a4cmin = 3 * Diameter;
+					}
 				}
 			}
 

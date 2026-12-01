@@ -11,8 +11,36 @@ namespace StructuralDesignKitLibrary.EC5
 {
 	static public class EC5_ConnectionCheck
 	{
+		/// <summary>
+		/// Determines whether the Annex A block/plug shear check is required for a connection row parallel to grain.
+		/// Under UKNA §NA.3.1, Annex A is only required when a row parallel to grain has >= 10 fasteners (d <= 6mm) or >= 5 fasteners (d > 6mm).
+		/// </summary>
+		static public bool IsBlockShearCheckRequired(double fastenerDiameter, int fastenersInRow)
+		{
+			if (fastenersInRow <= 1) return false;
 
+			if (EC5_Settings.ActiveNationalAnnex == EC5_Utilities.NationalAnnex.UK_BS)
+			{
+				return (fastenerDiameter <= 6.0) ? (fastenersInRow >= 10) : (fastenersInRow >= 5);
+			}
 
+			return true;
+		}
+
+		/// <summary>
+		/// Computes the ULS design utilisation ratio for block/plug shear (respecting UKNA §NA.3.1 fastener-per-row exemption when fastenersInRow > 0).
+		/// </summary>
+		static public double BlockShearUtilisation(double Fed_N, ISteelTimberShear connection, double SumLti, double SumLvi, double kmod, double ym, int fastenersInRow = -1)
+		{
+			if (fastenersInRow > 0 && !IsBlockShearCheckRequired(connection.Fastener.Diameter, fastenersInRow))
+			{
+				return 0.0;
+			}
+
+			double fbsRk = BlockShearFailureCapacity(connection, SumLti, SumLvi);
+			double fbsRd = fbsRk * kmod / ym;
+			return Math.Abs(Fed_N) / fbsRd;
+		}
 
 		/// <summary>
 		/// Returns the block shear and plug shear failure at multiple dowel-type steel-to-timber connections in [N]

@@ -1,5 +1,6 @@
 ﻿using ExcelDna.Integration;
 using Microsoft.Office.Interop.Excel;
+using StructuralDesignKitLibrary.EC5;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,6 +12,15 @@ namespace StructuralDesignKitExcel
     public static partial class ExcelFormulae
     {
         #region utilities
+        [ExcelFunction(Description = "Return the active National Annex configured for the SDK library (e.g. UK_BS, Germany_DIN, Standard)",
+            Name = "SDK.Settings.ActiveNationalAnnex",
+            IsHidden = false,
+            Category = "SDK.Utilities")]
+        public static string ActiveNationalAnnex()
+        {
+            return EC5_Settings.ActiveNationalAnnex.ToString();
+        }
+
         [ExcelFunction(Description = "Create a cross section tag",
             Name = "SDK.Utilities.CreateRectangularCrossSection",
             IsHidden = false,

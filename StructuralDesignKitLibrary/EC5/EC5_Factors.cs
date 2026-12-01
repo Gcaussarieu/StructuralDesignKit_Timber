@@ -114,7 +114,11 @@ namespace StructuralDesignKitLibrary.EC5
 					kmod = EC5_Factors.KmodValues[timberType][SC, 4];
 					break;
 				case LoadDuration.ShortTerm_Instantaneous:
-					// Load duration available in German NA for wind load duration. Kmod being the average 
+					// Load duration available in German NA for wind load duration. Kmod being the average
+					if (EC5_Settings.ActiveNationalAnnex != EC5_Utilities.NationalAnnex.Germany_DIN)
+					{
+						throw new ArgumentException("LoadDuration.ShortTerm_Instantaneous is only permitted under the German National Annex (Germany_DIN). Use Instantaneous (wind) or ShortTerm (UK snow).");
+					}
 					kmod = (EC5_Factors.KmodValues[timberType][SC, 3] + EC5_Factors.KmodValues[timberType][SC, 4]) / 2;
 					break;
 			}
@@ -127,8 +131,8 @@ namespace StructuralDesignKitLibrary.EC5
 
 		#region Ym
 		// Ym represents the material's safety factor
-		// Values according to DIN EN 1995-1-1 
-		public static double Ym(TimberType timberType)
+		// Values according to EN 1995-1-1 Table 2.3 / UKNA Table NA.3 (inc. A2:2012) / DIN EN 1995-1-1/NA
+		public static double Ym(TimberType timberType, bool isPackageMarked = false)
 		{
 			double ym = 1.3;
 			EC5_Utilities.NationalAnnex na = EC5_Settings.ActiveNationalAnnex;
@@ -139,10 +143,11 @@ namespace StructuralDesignKitLibrary.EC5
 				{
 					case TimberType.Softwood:
 					case TimberType.Hardwood:
-					case TimberType.Baubuche:
-						ym = 1.3;
+						// UKNA Table NA.3 (A2:2012): Solid timber package marked = 2.0, individually marked = 1.3
+						ym = (na == EC5_Utilities.NationalAnnex.UK_BS && isPackageMarked) ? 2.0 : 1.3;
 						break;
 					case TimberType.Glulam:
+					case TimberType.Baubuche:
 						ym = 1.25;
 						break;
 					case TimberType.LVL:
@@ -572,7 +577,7 @@ namespace StructuralDesignKitLibrary.EC5
 			double SigmaCrit = 0;
 
 			//According to DIN EN 1995-1 NA §6.3.3(2), for Glulam, characteristic elastic properties can be increased by a factor 1.4
-			if (timber.Type == TimberType.Glulam) SigmaCrit = Math.PI * Math.Sqrt(1.4 * kfi * timber.E0_005 * crossSection.MomentOfInertia_Z * timber.G0_005 * crossSection.TorsionalInertia) / (Leff * crossSection.SectionModulus_Y);
+			if (timber.Type == TimberType.Glulam && EC5_Settings.ActiveNationalAnnex == NationalAnnex.Germany_DIN) SigmaCrit = Math.PI * Math.Sqrt(1.4 * kfi * timber.E0_005 * crossSection.MomentOfInertia_Z * timber.G0_005 * crossSection.TorsionalInertia) / (Leff * crossSection.SectionModulus_Y);
 
 			//According to Pollmeier Design Guide 2019 P.18: "For beams made of BauBuche GL75 the product of the 5% ­quantile of the stifness variables
 			//E0,05 · G0,05 may be multiplied by the factor 1.2.
