@@ -67,17 +67,20 @@ namespace StructuraldesignKitTesting
                 Assert.Throws<ArgumentException>(() =>
                     EC5_Factors.Kmod(TimberType.Softwood, ServiceClass.SC1, LoadDuration.ShortTerm_Instantaneous));
                 double kcritUk = EC5_Factors.Kcrit(gl24, cs, 5.0, FireCheck: false);
-                var d30Uk = new MaterialTimberHardwood("D30");
-                Assert.Equal(690 * 0.84, d30Uk.G0_005, 4);
+                var d30Shared = new MaterialTimberHardwood("D30");
+                var csD30 = new CrossSectionRectangular(100, 500, d30Shared);
+                Assert.Equal(690 * 0.84, d30Shared.G0_005, 4);
+                double kcritD30Uk = EC5_Factors.Kcrit(d30Shared, csD30, 5.0, FireCheck: false);
 
-                // 2. Germany_DIN
+                // 2. Germany_DIN (reusing d30Shared verifies G0_005 recalculates dynamically without stale caching)
                 EC5_Settings.ActiveNationalAnnex = NationalAnnex.Germany_DIN;
                 double kmodDin = EC5_Factors.Kmod(TimberType.Softwood, ServiceClass.SC1, LoadDuration.ShortTerm_Instantaneous);
                 Assert.Equal(1.0, kmodDin, 4);
                 double kcritDin = EC5_Factors.Kcrit(gl24, cs, 5.0, FireCheck: false);
                 Assert.True(kcritDin > kcritUk);
-                var d30Din = new MaterialTimberHardwood("D30");
-                Assert.Equal(690 * 2.0 / 3.0, d30Din.G0_005, 4);
+                Assert.Equal(690 * 2.0 / 3.0, d30Shared.G0_005, 4);
+                double kcritD30Din = EC5_Factors.Kcrit(d30Shared, csD30, 5.0, FireCheck: false);
+                Assert.True(kcritD30Din < kcritD30Uk);
             }
             finally
             {
@@ -109,6 +112,15 @@ namespace StructuraldesignKitTesting
                 Assert.Equal(2.0 * Math.Pow(shearUk, 2), shearExt, 5);
                 Assert.True(torExt > torUk);
                 Assert.True(ltbExt > ltbUk);
+
+                // Signed negative shear and torsion stresses must return identical positive utilisations
+                double negShearUk = EC5_CrossSectionCheck.Shear(-2.0, 0.0, c24, 0.8, 1.3, false);
+                double posShearUk = EC5_CrossSectionCheck.Shear(2.0, 0.0, c24, 0.8, 1.3, false);
+                Assert.True(negShearUk > 1.0);
+                Assert.Equal(posShearUk, negShearUk, 8);
+
+                double negTorUk = EC5_CrossSectionCheck.Torsion(-1.2, -1.0, -1.0, cs, c24, 0.8, 1.3, false);
+                Assert.Equal(torUk, negTorUk, 8);
 
                 // Under Germany_DIN, extended interactions are always active
                 EC5_Settings.ActiveNationalAnnex = NationalAnnex.Germany_DIN;

@@ -40,6 +40,20 @@
   <PropertyGroup Condition="'$(RFEM5Installed)' == 'true'">
     <DefineConstants>$(DefineConstants);RFEM5_INSTALLED</DefineConstants>
   </PropertyGroup>
+  <ItemGroup Condition="'$(RFEM5Installed)' == 'true'">
+    <Reference Include="Dlubal.DynamPro, Version=1.0.0.0, Culture=neutral, PublicKeyToken=ad96acf4bd703704, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <EmbedInteropTypes>False</EmbedInteropTypes>
+      <HintPath>U:\Desktop\Temp dev data\Dlubal.DynamPro.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Dlubal.RFEM5, Version=5.7.0.0, Culture=neutral, PublicKeyToken=f22b2f92593d105e, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <EmbedInteropTypes>False</EmbedInteropTypes>
+      <HintPath>U:\Desktop\Temp dev data\Dlubal.RFEM5.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
   <ItemGroup>
     <Reference Include="Ed.Eto, Version=1.0.0.0, Culture=neutral, PublicKeyToken=552281e97c755530, processorArchitecture=MSIL">
       <HintPath>..\packages\RhinoCommon.8.24.25281.15001\lib\net48\Ed.Eto.dll</HintPath>

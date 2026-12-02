@@ -49,7 +49,15 @@ namespace StructuralDesignKitLibrary.Materials
 
         public double E0_005 { get; set; }
 
-        public double G0_005 { get; set; }
+        private double? _g0_005Override;
+
+        public double G0_005
+        {
+            get => _g0_005Override ?? (EC5_Settings.ActiveNationalAnnex == NationalAnnex.Germany_DIN
+                ? G0mean * 2.0 / 3.0
+                : MaterialTimberHardwood.g0_005[Grade]);
+            set => _g0_005Override = value;
+        }
 
         public double RhoMean { get; set; }
 
@@ -84,9 +92,6 @@ namespace StructuralDesignKitLibrary.Materials
             E90mean = MaterialTimberHardwood.e90mean[Grade];
             G0mean = MaterialTimberHardwood.gmean[Grade];
             E0_005 = MaterialTimberHardwood.e0_005[Grade];
-            G0_005 = (EC5_Settings.ActiveNationalAnnex == NationalAnnex.Germany_DIN)
-                ? G0mean * 2.0 / 3.0
-                : MaterialTimberHardwood.g0_005[Grade];
             RhoMean = MaterialTimberHardwood.rhoMean[Grade];
             RhoK = MaterialTimberHardwood.rhoK[Grade];
             B0 = MaterialTimberHardwood.b0;
@@ -116,9 +121,6 @@ namespace StructuralDesignKitLibrary.Materials
             E90mean = MaterialTimberHardwood.e90mean[Grade];
             G0mean = MaterialTimberHardwood.gmean[Grade];
             E0_005 = MaterialTimberHardwood.e0_005[Grade];
-            G0_005 = (EC5_Settings.ActiveNationalAnnex == NationalAnnex.Germany_DIN)
-                ? G0mean * 2.0 / 3.0
-                : MaterialTimberHardwood.g0_005[Grade];
             RhoMean = MaterialTimberHardwood.rhoMean[Grade];
             RhoK = MaterialTimberHardwood.rhoK[Grade];
             B0 = MaterialTimberHardwood.b0;
@@ -272,7 +274,7 @@ namespace StructuralDesignKitLibrary.Materials
 
         public static readonly Dictionary<string, double> g0_005 = new Dictionary<string, double>
         {
-            // EN 338:2016 Hardwood 5%-fractile stiffness ratio = 0.84 * Gmean (note: Germany_DIN overrides to 2/3 * Gmean in constructor)
+            // EN 338:2016 Hardwood 5%-fractile stiffness ratio = 0.84 * Gmean (Germany_DIN dynamically evaluates 2/3 * Gmean in G0_005 getter)
 
             //Hardwood
             {"D30", 690 * 0.84},

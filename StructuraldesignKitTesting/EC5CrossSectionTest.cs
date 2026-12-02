@@ -138,8 +138,8 @@ namespace StructuraldesignKitTesting
             Range cell = (Range)ws.Cells[3, 1];
             while (cell.Value2 != null)
             {
-                int b = (int)cell.Value2;
-                int h = (int)cell.Offset[0, 1].Value2;
+                int b = Convert.ToInt32(cell.Value2);
+                int h = Convert.ToInt32(cell.Offset[0, 1].Value2);
                 IMaterialTimber mat = StructuralDesignKitExcel.ExcelHelpers.GetTimberMaterialFromTag((string)cell.Offset[0, 2].Value2);
                 var CS = new StructuralDesignKitLibrary.CrossSections.CrossSectionRectangular(b, h, mat);
                 double stress = CS.ComputeNormalStress((double)cell.Offset[0, 3].Value2);
@@ -165,8 +165,8 @@ namespace StructuraldesignKitTesting
             Range cell = (Range)ws.Cells[3, 1];
             while (cell.Value2 != null)
             {
-                int b = (int)cell.Value2;
-                int h = (int)cell.Offset[0, 1].Value2;
+                int b = Convert.ToInt32(cell.Value2);
+                int h = Convert.ToInt32(cell.Offset[0, 1].Value2);
                 IMaterialTimber mat = StructuralDesignKitExcel.ExcelHelpers.GetTimberMaterialFromTag((string)cell.Offset[0, 2].Value2);
                 var CS = new StructuralDesignKitLibrary.CrossSections.CrossSectionRectangular(b, h, mat);
                 double stress = CS.ComputeNormalStress((double)cell.Offset[0, 3].Value2);
@@ -191,8 +191,8 @@ namespace StructuraldesignKitTesting
 			Range cell = (Range)ws.Cells[3, 1];
 			while (cell.Value2 != null)
 			{
-				int b = (int)cell.Value2;
-				int h = (int)cell.Offset[0, 1].Value2;
+				int b = Convert.ToInt32(cell.Value2);
+				int h = Convert.ToInt32(cell.Offset[0, 1].Value2);
 				IMaterialTimber mat = StructuralDesignKitExcel.ExcelHelpers.GetTimberMaterialFromTag((string)cell.Offset[0, 2].Value2);
 				var CS = new StructuralDesignKitLibrary.CrossSections.CrossSectionRectangular(b, h, mat);
 				double stressMy = CS.ComputeStressBendingY((double)cell.Offset[0, 3].Value2);

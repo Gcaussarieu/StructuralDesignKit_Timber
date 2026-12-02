@@ -185,7 +185,7 @@ namespace StructuralDesignKitLibrary.EC5
             if (!(material is IMaterialTimber)) throw new Exception("This method is currently only implemented for timber materials");
 
             //Fire factors
-            double kfi = 1;
+            double kfi = 1; //the default
             if (FireCheck)
             {
                 kfi = EC5_Factors.Kfi((IMaterialTimber)material);
@@ -199,15 +199,15 @@ namespace StructuralDesignKitLibrary.EC5
 
             double kcr = EC5_Factors.Kcr(material);
 
-            double ratioShearY = TauYd / (kcr * fv_k * Kmod / Ym * kfi);
+            double ratioShearY = Math.Abs(TauYd) / (kcr * fv_k * (Kmod / Ym) * kfi); //note that these eqns are combined versions of the ones in the code, bringing kcr into this check.
 
-            double ratioShearZ = TauZd / (kcr * fv_k * Kmod / Ym * kfi);
+            double ratioShearZ = Math.Abs(TauZd) / (kcr * fv_k * (Kmod / Ym) * kfi);
 
             // Additional check from DIN EN 1995-1 NA-DE to 6.1.7 -> Eq NA.54 (active for Germany_DIN or when extended interactions enabled)
             bool useExtended = EC5_Settings.ResolveExtendedInteractionChecks(extendedInteractions);
             double CombinedShear = useExtended ? (Math.Pow(ratioShearY, 2) + Math.Pow(ratioShearZ, 2)) : 0.0;
 
-            return new List<double>() { ratioShearY, ratioShearZ, CombinedShear };
+            return new List<double>() { ratioShearY, ratioShearZ, CombinedShear }; //so this is all of the utilisation checks
         }
 
 
@@ -232,7 +232,7 @@ namespace StructuralDesignKitLibrary.EC5
             double fv_k = timber.Fvk;
 
             double Kshape = EC5_Factors.KShape(crossSection, material);
-            double pureTorsion = TauTorsion / (Kshape * (fv_k * Kmod / Ym * kfi));
+            double pureTorsion = Math.Abs(TauTorsion) / (Kshape * (fv_k * Kmod / Ym * kfi));
 
             bool useExtended = EC5_Settings.ResolveExtendedInteractionChecks(extendedInteractions);
             if (useExtended)
