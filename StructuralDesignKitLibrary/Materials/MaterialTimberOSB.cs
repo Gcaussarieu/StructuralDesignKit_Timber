@@ -162,7 +162,7 @@ namespace StructuralDesignKitLibrary.Materials
 
 			Density = RhoMean;
 			E = E0mean;
-			G = G0mean;
+			G = G0meanInPlane;
 
 		}
 
@@ -220,7 +220,7 @@ namespace StructuralDesignKitLibrary.Materials
 
 			Density = RhoMean;
 			E = E0mean;
-			G = G0mean;
+			G = G0meanInPlane;
 
 		}
 		#endregion

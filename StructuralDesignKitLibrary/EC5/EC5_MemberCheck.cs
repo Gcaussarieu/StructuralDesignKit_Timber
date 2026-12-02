@@ -37,12 +37,12 @@ namespace StructuralDesignKitLibrary.EC5
             //Material - get from cross-section
 
             IMaterialTimber crossSectionMaterial = crossSection.Material as IMaterialTimber;
-            if(crossSectionMaterial == null) throw new ArgumentException("The material of the cross section must be a Timber Material");
+            if (crossSectionMaterial == null) throw new ArgumentException("The material of the cross section must be a Timber Material");
 
-            //Get cross-section factors
-            double khy = EC5.EC5_Factors.Kh_Bending(crossSectionMaterial.Type, crossSection.H);
-            double khz = EC5.EC5_Factors.Kh_Bending(crossSectionMaterial.Type, crossSection.B);
-            double kht = EC5.EC5_Factors.Kh_Tension(crossSectionMaterial.Type, crossSection.B, crossSection.H);
+            //Get cross-section factors (using material-aware overloads for EN 1995-1-1 §3.2(3) density limit)
+            double khy = EC5.EC5_Factors.Kh_Bending(crossSectionMaterial, crossSection.H);
+            double khz = EC5.EC5_Factors.Kh_Bending(crossSectionMaterial, crossSection.B);
+            double kht = EC5.EC5_Factors.Kh_Tension(crossSectionMaterial, crossSection.B, crossSection.H);
             double kl_lvl = 1.0;
             if(crossSectionMaterial.Type==TimberType.LVL | crossSectionMaterial.Type == TimberType.Baubuche)
             {
@@ -192,32 +192,30 @@ namespace StructuralDesignKitLibrary.EC5
             report = new List<string>();
             List<double> utilisations = new List<double>();
 
-            //Grab key data
+            if (!(crossSection.Material is IMaterialTimber)) throw new ArgumentException("The material of the cross section must be a Timber Material");
 
-            //Material - get from cross-section
-            MaterialTimberGeneric crossSectionMaterial = crossSection.Material as MaterialTimberGeneric;
-            if (crossSectionMaterial == null) throw new ArgumentException("The material of the cross section must be a Timber Material");
+            //handle fire modifications first so size factors use the residual cross-section
+            if (sidesExposed.Count != 4) throw new ArgumentException("The sidesExposed list must contain exactly 4 boolean values");
+            CrossSectionRectangular fireCrossSection = crossSection.ComputeReducedCrossSection(fireMinutes, sidesExposed[0], sidesExposed[1], sidesExposed[2], sidesExposed[3]);
+            crossSection = fireCrossSection; //override cross-section with the reduced one
 
-            //Get cross-section factors
-            double khy = EC5.EC5_Factors.Kh_Bending(crossSectionMaterial.Type, crossSection.H);
-            double khz = EC5.EC5_Factors.Kh_Bending(crossSectionMaterial.Type, crossSection.B);
-            double kht = EC5.EC5_Factors.Kh_Tension(crossSectionMaterial.Type, crossSection.B, crossSection.H);
+            IMaterialTimber crossSectionMaterial = crossSection.Material as IMaterialTimber;
+
+            //Get cross-section factors on residual section
+            double khy = EC5.EC5_Factors.Kh_Bending(crossSectionMaterial, crossSection.H);
+            double khz = EC5.EC5_Factors.Kh_Bending(crossSectionMaterial, crossSection.B);
+            double kht = EC5.EC5_Factors.Kh_Tension(crossSectionMaterial, crossSection.B, crossSection.H);
             double kl_lvl = 1.0;
             if (crossSectionMaterial.Type == TimberType.LVL | crossSectionMaterial.Type == TimberType.Baubuche)
             {
                 kl_lvl = EC5.EC5_Factors.Kl_LVL(crossSectionMaterial.Type, Math.Max(leff_y, leff_z));
             }
 
-            //handle fire modifications
-            if(sidesExposed.Count != 4) throw new ArgumentException("The sidesExposed list must contain exactly 4 boolean values");
-            CrossSectionRectangular fireCrossSection = crossSection.ComputeReducedCrossSection(fireMinutes, sidesExposed[0], sidesExposed[1], sidesExposed[2], sidesExposed[3]);
-            crossSection = fireCrossSection; //override cross-section with the reduced one
-
             //Add some lines to the report
             report.Add("Rectangular Section Check under Fire Conditions to EN 1995-1");
             report.Add("Fire Duration: " + fireMinutes + " minutes");
             report.Add("Fire Affected Cross Section: " + crossSection.Name + " (b=" + crossSection.B + "mm, h=" + crossSection.H + "mm)");
-            report.Add("Material: " + crossSectionMaterial.Type + "Grade+" + crossSectionMaterial.Grade);
+            report.Add("Material: " + crossSectionMaterial.Type + " Grade " + crossSectionMaterial.Grade);
 
             //modified properties under fire loading - note that the checking code also handles this - but putting it here for incorporation into the report
             gamma_M = 1.0;

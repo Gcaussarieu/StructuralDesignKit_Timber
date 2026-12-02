@@ -77,7 +77,7 @@ namespace StructuralDesignKitExcel
 
                 if (boardThickness2 != 0 && board2 != "none")
                 {
-                    Plasterboards.Add(ExcelHelpers.GetPlaterBoardTypeFromString(board1));
+                    Plasterboards.Add(ExcelHelpers.GetPlaterBoardTypeFromString(board2));
                     Thicknesses.Add(boardThickness2);
                 }
 
@@ -122,7 +122,7 @@ namespace StructuralDesignKitExcel
 
                 if (boardThickness2 != 0 && board2 != "none")
                 {
-                    Plasterboards.Add(ExcelHelpers.GetPlaterBoardTypeFromString(board1));
+                    Plasterboards.Add(ExcelHelpers.GetPlaterBoardTypeFromString(board2));
                     Thicknesses.Add(boardThickness2);
                 }
 
@@ -165,7 +165,7 @@ namespace StructuralDesignKitExcel
 
                 if (boardThickness2 != 0 && board2 != "none")
                 {
-                    Plasterboards.Add(ExcelHelpers.GetPlaterBoardTypeFromString(board1));
+                    Plasterboards.Add(ExcelHelpers.GetPlaterBoardTypeFromString(board2));
                     Thicknesses.Add(boardThickness2);
                 }
 
@@ -206,7 +206,7 @@ namespace StructuralDesignKitExcel
 
                 if (boardThickness2 != 0 && board2 != "none")
                 {
-                    Plasterboards.Add(ExcelHelpers.GetPlaterBoardTypeFromString(board1));
+                    Plasterboards.Add(ExcelHelpers.GetPlaterBoardTypeFromString(board2));
                     Thicknesses.Add(boardThickness2);
                 }
                 k2 = EC5_Utilities.ComputeK2(Plasterboards, Thicknesses);
@@ -251,7 +251,7 @@ namespace StructuralDesignKitExcel
 
                 if (boardThickness2 != 0 && board2 != "none")
                 {
-                    Plasterboards.Add(ExcelHelpers.GetPlaterBoardTypeFromString(board1));
+                    Plasterboards.Add(ExcelHelpers.GetPlaterBoardTypeFromString(board2));
                     Thicknesses.Add(boardThickness2);
                 }
 
@@ -303,7 +303,7 @@ namespace StructuralDesignKitExcel
 
                 if (boardThickness2 != 0 && board2 != "none")
                 {
-                    Plasterboards.Add(ExcelHelpers.GetPlaterBoardTypeFromString(board1));
+                    Plasterboards.Add(ExcelHelpers.GetPlaterBoardTypeFromString(board2));
                     Thicknesses.Add(boardThickness2);
                 }
 

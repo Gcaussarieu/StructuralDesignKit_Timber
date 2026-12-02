@@ -71,7 +71,13 @@ namespace StructuralDesignKitLibrary.Materials
 
         private void DefineProperties(ProducerGrade name)
         {
+            if (name == ProducerGrade.StoraEnso)
+            {
+                throw new NotImplementedException("MaterialCLT properties for ProducerGrade.StoraEnso are not yet populated in the database.");
+            }
+
             Grade = name.ToString();
+            Type = MaterialCLT.type;
             Density = MaterialCLT.rhoMean[Grade];
             Fmk = MaterialCLT.fmk[Grade];
             Ft0k = MaterialCLT.ft0k[Grade];
@@ -195,17 +201,17 @@ namespace StructuralDesignKitLibrary.Materials
         public static readonly Dictionary<string, double> g0_005_Perp = new Dictionary<string, double>
         {
 
-            {"KLH", 690 * 2/3}, //According to DIN EN 1995-1-1/NA §NCI Zu 3.2 "Vollholz" (NA.7)  : G05 = 2/3 * Gmean
+            {"KLH", 690 * 2.0 / 3.0}, //According to DIN EN 1995-1-1/NA §NCI Zu 3.2 "Vollholz" (NA.7)  : G05 = 2/3 * Gmean
         };
 
         public static readonly Dictionary<string, double> g0_005_InPlane = new Dictionary<string, double>
         {
-            {"KLH", 500 * 2/3}, //According to DIN EN 1995-1-1/NA §NCI Zu 3.2 "Vollholz" (NA.7)  : G05 = 2/3 * Gmean
+            {"KLH", 500 * 2.0 / 3.0}, //According to DIN EN 1995-1-1/NA §NCI Zu 3.2 "Vollholz" (NA.7)  : G05 = 2/3 * Gmean
         };
 
         public static readonly Dictionary<string, double> g90_005 = new Dictionary<string, double>
         {
-            {"KLH", 90 * 2/3}, //According to DIN EN 1995-1-1/NA §NCI Zu 3.2 "Vollholz" (NA.7)  : G05 = 2/3 * Gmean
+            {"KLH", 90 * 2.0 / 3.0}, //According to DIN EN 1995-1-1/NA §NCI Zu 3.2 "Vollholz" (NA.7)  : G05 = 2/3 * Gmean
         };
 
         public static readonly Dictionary<string, double> rhoMean = new Dictionary<string, double>

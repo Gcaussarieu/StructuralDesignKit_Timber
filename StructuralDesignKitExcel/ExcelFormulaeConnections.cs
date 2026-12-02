@@ -40,11 +40,12 @@ namespace StructuralDesignKitExcel
             Category = "SDK.EC5.Connections_Utilities")]
         public static double Fhk([ExcelArgument(Description = "String representing the fastener type (i.e \"Bolt\", \"Dowel\", ...")] string fastenerTag,
             [ExcelArgument(Description = "Load angle to the timber grain")] double angle,
-            [ExcelArgument(Description = "Timber type")] string timber)
+            [ExcelArgument(Description = "Timber type")] string timber,
+            [ExcelArgument(Description = "Optional panel thickness [mm] (required for OSB)")] double thickness = 0)
         {
             IFastener fastener = ExcelHelpers.GetFastenerFromTag(fastenerTag);
             IMaterialTimber timberMaterial = ExcelHelpers.GetTimberMaterialFromTag(timber);
-            fastener.ComputeEmbedmentStrength(timberMaterial, angle);
+            fastener.ComputeEmbedmentStrength(timberMaterial, angle, thickness);
             return fastener.Fhk;
         }
 

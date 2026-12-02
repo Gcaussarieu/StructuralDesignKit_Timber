@@ -293,6 +293,24 @@ namespace StructuralDesignKitLibrary.EC5
 			return kh;
 		}
 
+		public static double Kh_Bending(IMaterialTimber timber, double h)
+		{
+			if ((timber.Type == TimberType.Softwood || timber.Type == TimberType.Hardwood) && timber.RhoK > 700)
+			{
+				return 1.0; // EN 1995-1-1 §3.2(3): kh only applies to solid timber with characteristic density <= 700 kg/m³
+			}
+			return Kh_Bending(timber.Type, h);
+		}
+
+		public static double Kh_Tension(IMaterialTimber timber, double b, double h)
+		{
+			if ((timber.Type == TimberType.Softwood || timber.Type == TimberType.Hardwood) && timber.RhoK > 700)
+			{
+				return 1.0; // EN 1995-1-1 §3.2(3)
+			}
+			return Kh_Tension(timber.Type, b, h);
+		}
+
 		#endregion
 
 
@@ -600,17 +618,37 @@ namespace StructuralDesignKitLibrary.EC5
 
 		#region Kc90
 		/// <summary>
-		/// kc,90 takes into consideration the type of effect, the splitting risk and the extent of the deformation
+		/// kc,90 takes into consideration the type of effect, the splitting risk and the extent of the deformation (EN 1995-1-1:2004+A2:2014 §6.1.5)
 		/// </summary>
 		/// <param name="material">Material object</param>
-		/// <param name="supportType">0 for continuous support; 1 for ponctual contact according to EN 1995-1 §6.1.5</param>
+		/// <param name="supportType">0 for continuous support; 1 for discrete contact according to EN 1995-1 §6.1.5</param>
 		/// <returns></returns>
-		/// <exception cref="Exception"></exception>
 		[Description("kc,90 takes into consideration the type of effect, the splitting risk and the extent of the deformation")]
 		public static double Kc90(IMaterial material, int supportType)
 		{
+			return Kc90(material, supportType, 0, double.PositiveInfinity, 0);
+		}
+
+		/// <summary>
+		/// kc,90 takes into consideration the type of effect, the splitting risk and the extent of the deformation (EN 1995-1-1:2004+A2:2014 §6.1.5)
+		/// </summary>
+		/// <param name="material">Material object</param>
+		/// <param name="supportType">0 for continuous support; 1 for discrete contact according to EN 1995-1 §6.1.5</param>
+		/// <param name="l">Contact length parallel to grain [mm] (if > 400mm on discrete glulam support, kc,90 = 1.0 per §6.1.5(4))</param>
+		/// <param name="l1">Clear distance between adjacent contact areas / loads [mm] (requires l1 >= 2h when h > 0)</param>
+		/// <param name="h">Member depth [mm] (used to check l1 >= 2h)</param>
+		/// <returns></returns>
+		[Description("kc,90 takes into consideration the type of effect, the splitting risk and the extent of the deformation")]
+		public static double Kc90(IMaterial material, int supportType, double l, double l1 = double.PositiveInfinity, double h = 0)
+		{
 			double kc90 = 1;
 			var timber = CheckMaterialTimber(material);
+
+			if (h > 0 && l1 < 2.0 * h)
+			{
+				return 1.0;
+			}
+
 			switch (timber.Type)
 			{
 				case TimberType.Softwood:
@@ -624,7 +662,7 @@ namespace StructuralDesignKitLibrary.EC5
 
 				case TimberType.Glulam:
 					if (supportType == 0) kc90 = 1.5;
-					else kc90 = 1.75;
+					else kc90 = (l > 400) ? 1.0 : 1.75; // EN 1995-1-1:2004+A2:2014 §6.1.5(4): l <= 400 mm required for 1.75
 					break;
 
 				case TimberType.LVL:
@@ -741,9 +779,9 @@ namespace StructuralDesignKitLibrary.EC5
 		{
 			var timber = CheckMaterialTimber(material);
 			double kvol = 1;
-			if (timber.Type != TimberType.Hardwood || timber.Type != TimberType.Softwood)
+			if (timber.Type != TimberType.Hardwood && timber.Type != TimberType.Softwood)
 			{
-				kvol = Math.Pow(0.01 / Vstressed, 0.2);
+				kvol = Math.Min(1.0, Math.Pow(0.01 / Vstressed, 0.2));
 			}
 			if (Vstressed > (2.0 / 3.0) * Vtot) throw new Exception("Stressed volumes should not exceed 2/3 of total volume according to EN 1995-1 §6.4.3 (6)");
 			return kvol;

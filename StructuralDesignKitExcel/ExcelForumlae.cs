@@ -103,7 +103,7 @@ namespace StructuralDesignKitExcel
 			 Category = "SDK.EC5_Factors")]
 		public static double KhBending([ExcelArgument(Description = "Timber grade")] string TimberGrade, [ExcelArgument(Description = "Bending height in [mm]")] double height)
 		{
-			var mat = ExcelHelpers.GetTimberMaterialFromTag(TimberGrade).Type;
+			var mat = ExcelHelpers.GetTimberMaterialFromTag(TimberGrade);
 			return EC5_Factors.Kh_Bending(mat, height);
 		}
 
@@ -116,9 +116,9 @@ namespace StructuralDesignKitExcel
 			 IsHidden = false,
 			 Category = "SDK.EC5_Factors")]
 		public static double KhTension([ExcelArgument(Description = "Timber grade")] string TimberGrade, [ExcelArgument(Description = "beam width in [mm]")] double width,
-										[ExcelArgument(Description = "beam width in [mm]")] double height)
+										[ExcelArgument(Description = "beam height in [mm]")] double height)
 		{
-			var mat = ExcelHelpers.GetTimberMaterialFromTag(TimberGrade).Type;
+			var mat = ExcelHelpers.GetTimberMaterialFromTag(TimberGrade);
 			return EC5_Factors.Kh_Tension(mat, width, height);
 		}
 

@@ -21,6 +21,24 @@ namespace StructuralDesignKitExcel
             return EC5_Settings.ActiveNationalAnnex.ToString();
         }
 
+        [ExcelFunction(Description = "Return the width b [mm] of a rectangular cross section tag",
+            Name = "SDK.Utilities.GetCrossSectionWidth",
+            IsHidden = false,
+            Category = "SDK.Utilities")]
+        public static double GetCrossSectionWidth([ExcelArgument(Description = "Cross section tag")] string crossSection)
+        {
+            return ExcelHelpers.CreateRectangularCrossSection(crossSection).B;
+        }
+
+        [ExcelFunction(Description = "Return the height h [mm] of a rectangular cross section tag",
+            Name = "SDK.Utilities.GetCrossSectionHeight",
+            IsHidden = false,
+            Category = "SDK.Utilities")]
+        public static double GetCrossSectionHeight([ExcelArgument(Description = "Cross section tag")] string crossSection)
+        {
+            return ExcelHelpers.CreateRectangularCrossSection(crossSection).H;
+        }
+
         [ExcelFunction(Description = "Create a cross section tag",
             Name = "SDK.Utilities.CreateRectangularCrossSection",
             IsHidden = false,
