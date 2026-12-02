@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,7 +10,9 @@ using System.ServiceModel;
 using static System.Net.Mime.MediaTypeNames;
 using ApplicationClient = Dlubal.WS.Rfem6.Application.RfemApplicationClient;
 using ModelClient = Dlubal.WS.Rfem6.Model.RfemModelClient;
+#if RFEM5_INSTALLED
 using Dlubal.RFEM5;
+#endif
 using System.Net;
 using System.ServiceModel.Channels;
 
@@ -126,10 +128,12 @@ namespace StructuralDesignKitLibrary.RFEM
 			throw new NotImplementedException();
 		}
 
+#if RFEM5_INSTALLED
 		public List<FeMeshNode> GetFENodes(ModelClient model, int NVC)
 		{
 			throw new NotImplementedException();
 		}
+#endif
 
 		public List<double> GetModalMasses(ModelClient model, int NVC)
 		{

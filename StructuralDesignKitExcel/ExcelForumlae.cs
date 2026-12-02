@@ -65,14 +65,16 @@ namespace StructuralDesignKitExcel
 		//-------------------------------------------
 		//Ym
 		//-------------------------------------------
-		[ExcelFunction(Description = "Ym represents the material's safety factor -  Values according to DIN EN 1995-1-1",
+		[ExcelFunction(Description = "Ym represents the material's safety factor according to the active National Annex (EN 1995-1-1 / UKNA / DIN NA)",
 			Name = "SDK.Factors.Ym",
 			IsHidden = false,
 			Category = "SDK.EC5_Factors")]
-		public static double Ym([ExcelArgument(Description = "Timber grade")] string TimberGrade)
+		public static double Ym(
+			[ExcelArgument(Description = "Timber grade")] string TimberGrade,
+			[ExcelArgument(Description = "True if solid timber is package-marked rather than individually grade-stamped (UKNA Table NA.3 = 2.0)")] bool isPackageMarked = false)
 		{
 			var mat = ExcelHelpers.GetTimberMaterialFromTag(TimberGrade).Type;
-			return EC5_Factors.Ym(mat);
+			return EC5_Factors.Ym(mat, isPackageMarked);
 		}
 
 

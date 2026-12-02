@@ -162,23 +162,12 @@ namespace StructuralDesignKitLibrary.EC5
         /// <param name="Kmod">modification factor</param>
         /// <param name="Ym">Material Safety factor</param>
         /// <returns>Design ratio for shear according to DIN EN 1995-1 +NA §6.1.7 - Eq(6.13) + Eq(6.13a) + Eq(NA.54) - Only the most onerous result is returned</returns>
-        [Description("Shear DIN EN 1995-1 +NA §6.1.7 - Eq(6.13) + Eq(6.13a) + Eq(NA.54)")]
-        public static double Shear(double TauYd, double TauZd, IMaterial material, double Kmod, double Ym, bool FireCheck = false)
+        [Description("Shear EN 1995-1-1 §6.1.7 - Eq(6.13) + Eq(6.13a) (and DIN Eq. NA.54 when extendedInteractions enabled)")]
+        public static double Shear(double TauYd, double TauZd, IMaterial material, double Kmod, double Ym, bool FireCheck = false, bool? extendedInteractions = null)
         {
             if (!(material is IMaterialTimber)) throw new Exception("This method is currently only implemented for timber materials");
 
-            //Fire factors
-            double kfi = 1;
-            if (FireCheck)
-            {
-                kfi = EC5_Factors.Kfi((IMaterialTimber)material);
-                Kmod = 1;
-                Ym = 1;
-            }
-
-            var timber = (IMaterialTimber)material;
-
-            List<double> ShearResults = ComputeShearCheck(TauYd, TauZd, material, Kmod, Ym, FireCheck);
+            List<double> ShearResults = ComputeShearCheck(TauYd, TauZd, material, Kmod, Ym, FireCheck, extendedInteractions);
 
             var sortedShearResults = ShearResults.OrderByDescending(p => p).ToList();
 
@@ -187,21 +176,16 @@ namespace StructuralDesignKitLibrary.EC5
 
 
         /// <summary>
-        /// Computes the shear checks but returns a list of doubles for the 3 equations. Can be used both for shear check and torsion check
+        /// Computes the shear checks and returns a list of doubles: [ratioShearY, ratioShearZ, CombinedShear].
+        /// Note: CombinedShear (Y² + Z² from DIN Eq. NA.54) is evaluated when Germany_DIN is active or extendedInteractions is enabled, else 0.
         /// </summary>
-        /// <param name="TauYd">Design shear stress on Y</param>
-        /// <param name="TauZd">Design shear stress on Z</param>
-        /// <param name="material">Material Object to check</param>
-        /// <param name="Kmod">modification factor</param>
-        /// <param name="Ym">Material Safety factor</param>
-        /// <returns>Returns a List with 3 values : ratioShearY, ratioShearZ and  CombinedShear Y² + Z² </returns>
         [Description("Computes the shear checks but returns a list of doubles for the 3 equations. Can be used both for shear check and torsion check")]
-        private static List<double> ComputeShearCheck(double TauYd, double TauZd, IMaterial material, double Kmod, double Ym, bool FireCheck = false)
+        private static List<double> ComputeShearCheck(double TauYd, double TauZd, IMaterial material, double Kmod, double Ym, bool FireCheck = false, bool? extendedInteractions = null)
         {
             if (!(material is IMaterialTimber)) throw new Exception("This method is currently only implemented for timber materials");
 
             //Fire factors
-            double kfi = 1;
+            double kfi = 1; //the default
             if (FireCheck)
             {
                 kfi = EC5_Factors.Kfi((IMaterialTimber)material);
@@ -215,31 +199,23 @@ namespace StructuralDesignKitLibrary.EC5
 
             double kcr = EC5_Factors.Kcr(material);
 
-            double ratioShearY = TauYd / (kcr * fv_k * Kmod / Ym * kfi);
+            double ratioShearY = Math.Abs(TauYd) / (kcr * fv_k * (Kmod / Ym) * kfi); //note that these eqns are combined versions of the ones in the code, bringing kcr into this check.
 
-            double ratioShearZ = TauZd / (kcr * fv_k * Kmod / Ym * kfi);
+            double ratioShearZ = Math.Abs(TauZd) / (kcr * fv_k * (Kmod / Ym) * kfi);
 
-            //Additional check from DIN EN 1995-1 NA-DE to 6.1.7 -> Eq NA.54
-            double CombinedShear = Math.Pow(ratioShearY, 2) + Math.Pow(ratioShearZ, 2);
+            // Additional check from DIN EN 1995-1 NA-DE to 6.1.7 -> Eq NA.54 (active for Germany_DIN or when extended interactions enabled)
+            bool useExtended = EC5_Settings.ResolveExtendedInteractionChecks(extendedInteractions);
+            double CombinedShear = useExtended ? (Math.Pow(ratioShearY, 2) + Math.Pow(ratioShearZ, 2)) : 0.0;
 
-            return new List<double>() { ratioShearY, ratioShearZ, CombinedShear };
+            return new List<double>() { ratioShearY, ratioShearZ, CombinedShear }; //so this is all of the utilisation checks
         }
 
 
         /// <summary>
-        /// Torsion DIN EN 1995-1 +NA §6.1.8 - Eq(6.15) + Eq(NA.55)
+        /// Torsion EN 1995-1-1 §6.1.8 - Eq(6.14) + Eq(6.15) (and DIN Eq. NA.55 combined shear+torsion when extendedInteractions enabled)
         /// </summary>
-        /// <param name="TauTorsion">Design torsion shear stress</param>
-        /// <param name="TauYd">Design shear stress on Y</param>
-        /// <param name="TauZd">Design shear stress on Z</param>
-        /// <param name="crossSection">Cross Section Object</param>
-        /// <param name="material">Material Object</param>
-        /// <param name="Kmod">modification factor</param>
-        /// <param name="Ym">Material Safety factor</param>
-        /// <returns>Design ratio for Torsion and shear according to DIN EN 1995-1 +NA §6.1.8 - Eq(6.15) + Eq(NA.55) </returns>
-        /// <exception cref="Exception"></exception>
-        [Description("Torsion DIN EN 1995-1 +NA §6.1.8 - Eq(6.15) + Eq(NA.55)")]
-        public static double Torsion(double TauTorsion, double TauYd, double TauZd, ICrossSection crossSection, IMaterial material, double Kmod, double Ym, bool FireCheck = false)
+        [Description("Torsion EN 1995-1-1 §6.1.8 - Eq(6.14) + Eq(6.15) (and DIN Eq. NA.55 when extendedInteractions enabled)")]
+        public static double Torsion(double TauTorsion, double TauYd, double TauZd, ICrossSection crossSection, IMaterial material, double Kmod, double Ym, bool FireCheck = false, bool? extendedInteractions = null)
         {
             if (!(material is IMaterialTimber)) throw new Exception("This method is currently only implemented for timber materials");
 
@@ -255,13 +231,17 @@ namespace StructuralDesignKitLibrary.EC5
             var timber = (IMaterialTimber)material;
             double fv_k = timber.Fvk;
 
-
-            var combinedShear = ComputeShearCheck(TauYd, TauZd, material, Kmod, Ym, FireCheck)[2];
-
             double Kshape = EC5_Factors.KShape(crossSection, material);
+            double pureTorsion = Math.Abs(TauTorsion) / (Kshape * (fv_k * Kmod / Ym * kfi));
 
+            bool useExtended = EC5_Settings.ResolveExtendedInteractionChecks(extendedInteractions);
+            if (useExtended)
+            {
+                var shearChecks = ComputeShearCheck(TauYd, TauZd, material, Kmod, Ym, FireCheck, true);
+                return pureTorsion + shearChecks[2];
+            }
 
-            return TauTorsion / (Kshape * (fv_k * Kmod / Ym * kfi)) + combinedShear;
+            return pureTorsion;
         }
 
 
@@ -420,17 +400,17 @@ namespace StructuralDesignKitLibrary.EC5
         /// <param name="khz">Size Factor for Cross section in Y axis</param>
         /// <returns>Return the largest value of the 4 equations considered</returns>
         /// <exception cref="Exception"></exception>
-        [Description("Lateral Torsional buckling according to DIN EN 1995-1 §6.3.3 Eq(6.33) + Eq(6.35) + Eq(NA.60) + Eq(NA.61)")]
-        public static double LateralTorsionalBuckling(double SigMyd, double SigMzd, double Sig0_c_d, double Leff_Y, double Leff_Z, double Leff_LTB, CrossSectionRectangular crossSection, IMaterial material, double Kmod, double Ym, double khy = 1, double khz = 1, bool FireCheck = false)
+        [Description("Lateral Torsional buckling according to EN 1995-1-1 §6.3.3 Eq(6.33) + Eq(6.35) (and DIN Eq. NA.60 + NA.61 when extendedInteractions enabled)")]
+        public static double LateralTorsionalBuckling(double SigMyd, double SigMzd, double Sig0_c_d, double Leff_Y, double Leff_Z, double Leff_LTB, CrossSectionRectangular crossSection, IMaterial material, double Kmod, double Ym, double khy = 1, double khz = 1, bool FireCheck = false, bool? extendedInteractions = null)
         {
             List <double> resultList = new List<double>();
-            double util = LateralTorsionalBuckling(SigMyd, SigMzd, Sig0_c_d, Leff_Y, Leff_Z, Leff_LTB, crossSection, material, Kmod, Ym, out resultList, khy, khz, FireCheck);
+            double util = LateralTorsionalBuckling(SigMyd, SigMzd, Sig0_c_d, Leff_Y, Leff_Z, Leff_LTB, crossSection, material, Kmod, Ym, out resultList, khy, khz, FireCheck, extendedInteractions);
 
             List<double> results = resultList.OrderByDescending(p => p).ToList();
             return results[0];
         }
 
-        public static double LateralTorsionalBuckling(double SigMyd, double SigMzd, double Sig0_c_d, double Leff_Y, double Leff_Z, double Leff_LTB, CrossSectionRectangular crossSection, IMaterial material, double Kmod, double Ym, out List<double> resultList, double khy = 1, double khz = 1, bool FireCheck = false)
+        public static double LateralTorsionalBuckling(double SigMyd, double SigMzd, double Sig0_c_d, double Leff_Y, double Leff_Z, double Leff_LTB, CrossSectionRectangular crossSection, IMaterial material, double Kmod, double Ym, out List<double> resultList, double khy = 1, double khz = 1, bool FireCheck = false, bool? extendedInteractions = null)
         {
 
             if (!(material is IMaterialTimber)) throw new Exception("This method is currently only implemented for timber materials");
@@ -468,9 +448,10 @@ namespace StructuralDesignKitLibrary.EC5
             Eq6_35 = Math.Pow(SigMyd / (kcrit * fmy_k * Kmod / Ym * kfi), 2) + Sig0_c_d / (kc[1] * fc0_k * Kmod / Ym * kfi);
 
             var cs = (CrossSectionRectangular)crossSection;
+            bool useExtended = EC5_Settings.ResolveExtendedInteractionChecks(extendedInteractions);
 
-            //According to DIN EN 1995 §NA.7
-            if (cs.H / cs.B >= 4 || (SigMyd > 0 && SigMzd > 0))
+            // According to DIN EN 1995-1-1/NA §NA.7 (active for Germany_DIN or when extendedInteractions enabled)
+            if (useExtended && (cs.H / (double)cs.B >= 4.0 || (SigMyd > 0 && SigMzd > 0)))
             {
                 EqNA_60 = Sig0_c_d / (kc[0] * fc0_k * Kmod / Ym * kfi) + SigMyd / (kcrit * fmy_k * Kmod / Ym * kfi) + Math.Pow(SigMzd / (fmz_k * Kmod / Ym * kfi), 2);
                 EqNA_61 = Sig0_c_d / (kc[1] * fc0_k * Kmod / Ym * kfi) + Math.Pow(SigMyd / (kcrit * fmy_k * Kmod / Ym * kfi), 2) + SigMzd / (fmz_k * Kmod / Ym * kfi);

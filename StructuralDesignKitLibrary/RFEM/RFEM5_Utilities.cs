@@ -1,4 +1,5 @@
-﻿using System;
+#if RFEM5_INSTALLED
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -265,3 +266,4 @@ namespace StructuralDesignKitLibrary.RFEM
         } 
     }
 }
+#endif

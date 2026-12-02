@@ -1,4 +1,4 @@
-﻿using StructuralDesignKitLibrary.CrossSections;
+using StructuralDesignKitLibrary.CrossSections;
 using StructuralDesignKitLibrary.CrossSections.Interfaces;
 using StructuralDesignKitLibrary.Materials;
 using StructuralDesignKitLibrary.EC5;
@@ -114,7 +114,11 @@ namespace StructuralDesignKitLibrary.EC5
 					kmod = EC5_Factors.KmodValues[timberType][SC, 4];
 					break;
 				case LoadDuration.ShortTerm_Instantaneous:
-					// Load duration available in German NA for wind load duration. Kmod being the average 
+					// Load duration available in German NA for wind load duration. Kmod being the average
+					if (EC5_Settings.ActiveNationalAnnex != EC5_Utilities.NationalAnnex.Germany_DIN)
+					{
+						throw new ArgumentException("LoadDuration.ShortTerm_Instantaneous is only permitted under the German National Annex (Germany_DIN). Use Instantaneous (wind) or ShortTerm (UK snow).");
+					}
 					kmod = (EC5_Factors.KmodValues[timberType][SC, 3] + EC5_Factors.KmodValues[timberType][SC, 4]) / 2;
 					break;
 			}
@@ -127,34 +131,38 @@ namespace StructuralDesignKitLibrary.EC5
 
 		#region Ym
 		// Ym represents the material's safety factor
-		// Values according to DIN EN 1995-1-1 
-		public static double Ym(TimberType timberType)
+		// Values according to EN 1995-1-1 Table 2.3 / UKNA Table NA.3 (inc. A2:2012) / DIN EN 1995-1-1/NA
+		public static double Ym(TimberType timberType, bool isPackageMarked = false)
 		{
-			double ym = 0;
-			switch (timberType)
-			{
-				case TimberType.Softwood:
-					ym = 1.3;
-					break;
-				case TimberType.Hardwood:
-					ym = 1.3;
-					break;
-				case TimberType.Glulam:
-					ym = 1.3;
-					break;
-				case TimberType.LVL:
-					ym = 1.3;
-					break;
-				case TimberType.Baubuche:
-					ym = 1.3;
-					break;
+			double ym = 1.3;
+			EC5_Utilities.NationalAnnex na = EC5_Settings.ActiveNationalAnnex;
 
-				case TimberType.OSB:
-					ym = 1.3;
-					break;
-				default:
-					ym = 1.3;
-					break;
+			if (na == EC5_Utilities.NationalAnnex.Standard || na == EC5_Utilities.NationalAnnex.UK_BS)
+			{
+				switch (timberType)
+				{
+					case TimberType.Softwood:
+					case TimberType.Hardwood:
+						// UKNA Table NA.3 (A2:2012): Solid timber package marked = 2.0, individually marked = 1.3
+						ym = (na == EC5_Utilities.NationalAnnex.UK_BS && isPackageMarked) ? 2.0 : 1.3;
+						break;
+					case TimberType.Glulam:
+					case TimberType.Baubuche:
+						ym = 1.25;
+						break;
+					case TimberType.LVL:
+					case TimberType.OSB:
+						ym = 1.2;
+						break;
+					default:
+						ym = 1.3;
+						break;
+				}
+			}
+			else if (na == EC5_Utilities.NationalAnnex.Germany_DIN)
+			{
+				// In Germany DIN EN 1995-1-1/NA, Ym is 1.3 for solid timber, glulam, LVL, OSB, etc.
+				ym = 1.3;
 			}
 
 			return ym;
@@ -336,33 +344,50 @@ namespace StructuralDesignKitLibrary.EC5
 		public static double Kcr(IMaterial material)
 		{
 			double kcr = 1;
+			EC5_Utilities.NationalAnnex na = EC5_Settings.ActiveNationalAnnex;
 
 			IMaterialTimber timber;
 			if (material is IMaterialTimber)
 			{
 				timber = (IMaterialTimber)material;
-				switch (timber.Type)
+
+				if (na == EC5_Utilities.NationalAnnex.Standard || na == EC5_Utilities.NationalAnnex.UK_BS)
 				{
-					case EC5_Utilities.TimberType.Softwood:
-						//DIN EN 1995-1 NA-DE: Annotation to 6.1.7(2) for Softwood
-						kcr = 2.0 / timber.Fvk;
-						break;
-					case EC5_Utilities.TimberType.Hardwood:
-						kcr = 0.67;
-						break;
-					case EC5_Utilities.TimberType.Glulam:
-						//DIN EN 1995-1 NA-DE: Annotation to 6.1.7(2) for Glulam
-						kcr = 2.5 / timber.Fvk;
-						break;
-					case EC5_Utilities.TimberType.LVL:
-						kcr = 1;
-						break;
-					case EC5_Utilities.TimberType.Baubuche:
-						kcr = 1;
-						break;
-					case EC5_Utilities.TimberType.OSB:
-						kcr = 1;
-						break;
+					switch (timber.Type)
+					{
+						case EC5_Utilities.TimberType.Softwood:
+						case EC5_Utilities.TimberType.Hardwood:
+						case EC5_Utilities.TimberType.Glulam:
+							kcr = 0.67;
+							break;
+						case EC5_Utilities.TimberType.LVL:
+						case EC5_Utilities.TimberType.Baubuche:
+						case EC5_Utilities.TimberType.OSB:
+							kcr = 1.0;
+							break;
+					}
+				}
+				else if (na == EC5_Utilities.NationalAnnex.Germany_DIN)
+				{
+					switch (timber.Type)
+					{
+						case EC5_Utilities.TimberType.Softwood:
+							//DIN EN 1995-1 NA-DE: Annotation to 6.1.7(2) for Softwood
+							kcr = 2.0 / timber.Fvk;
+							break;
+						case EC5_Utilities.TimberType.Hardwood:
+							kcr = 0.67;
+							break;
+						case EC5_Utilities.TimberType.Glulam:
+							//DIN EN 1995-1 NA-DE: Annotation to 6.1.7(2) for Glulam
+							kcr = 2.5 / timber.Fvk;
+							break;
+						case EC5_Utilities.TimberType.LVL:
+						case EC5_Utilities.TimberType.Baubuche:
+						case EC5_Utilities.TimberType.OSB:
+							kcr = 1.0;
+							break;
+					}
 				}
 			}
 
@@ -552,7 +577,7 @@ namespace StructuralDesignKitLibrary.EC5
 			double SigmaCrit = 0;
 
 			//According to DIN EN 1995-1 NA §6.3.3(2), for Glulam, characteristic elastic properties can be increased by a factor 1.4
-			if (timber.Type == TimberType.Glulam) SigmaCrit = Math.PI * Math.Sqrt(1.4 * kfi * timber.E0_005 * crossSection.MomentOfInertia_Z * timber.G0_005 * crossSection.TorsionalInertia) / (Leff * crossSection.SectionModulus_Y);
+			if (timber.Type == TimberType.Glulam && EC5_Settings.ActiveNationalAnnex == NationalAnnex.Germany_DIN) SigmaCrit = Math.PI * Math.Sqrt(1.4 * kfi * timber.E0_005 * crossSection.MomentOfInertia_Z * timber.G0_005 * crossSection.TorsionalInertia) / (Leff * crossSection.SectionModulus_Y);
 
 			//According to Pollmeier Design Guide 2019 P.18: "For beams made of BauBuche GL75 the product of the 5% ­quantile of the stifness variables
 			//E0,05 · G0,05 may be multiplied by the factor 1.2.

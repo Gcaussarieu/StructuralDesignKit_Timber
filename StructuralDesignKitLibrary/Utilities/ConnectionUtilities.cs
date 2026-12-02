@@ -1,4 +1,4 @@
-﻿using StructuralDesignKitLibrary.EC5;
+using StructuralDesignKitLibrary.EC5;
 using StructuralDesignKitLibrary.Materials;
 using System;
 using System.Collections.Generic;
@@ -7,7 +7,6 @@ using System.Text;
 using System.Threading.Tasks;
 using Rhino.Geometry;
 using System.Security.Permissions;
-using Dlubal.WS.Rfem6.Model;
 
 namespace StructuralDesignKitLibrary.Utilities
 {

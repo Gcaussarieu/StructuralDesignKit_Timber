@@ -49,7 +49,15 @@ namespace StructuralDesignKitLibrary.Materials
 
         public double E0_005 { get; set; }
 
-        public double G0_005 { get; set; }
+        private double? _g0_005Override;
+
+        public double G0_005
+        {
+            get => _g0_005Override ?? (EC5_Settings.ActiveNationalAnnex == NationalAnnex.Germany_DIN
+                ? G0mean * 2.0 / 3.0
+                : MaterialTimberHardwood.g0_005[Grade]);
+            set => _g0_005Override = value;
+        }
 
         public double RhoMean { get; set; }
 
@@ -84,7 +92,6 @@ namespace StructuralDesignKitLibrary.Materials
             E90mean = MaterialTimberHardwood.e90mean[Grade];
             G0mean = MaterialTimberHardwood.gmean[Grade];
             E0_005 = MaterialTimberHardwood.e0_005[Grade];
-            G0_005 = MaterialTimberHardwood.g0_005[Grade];
             RhoMean = MaterialTimberHardwood.rhoMean[Grade];
             RhoK = MaterialTimberHardwood.rhoK[Grade];
             B0 = MaterialTimberHardwood.b0;
@@ -114,7 +121,6 @@ namespace StructuralDesignKitLibrary.Materials
             E90mean = MaterialTimberHardwood.e90mean[Grade];
             G0mean = MaterialTimberHardwood.gmean[Grade];
             E0_005 = MaterialTimberHardwood.e0_005[Grade];
-            G0_005 = MaterialTimberHardwood.g0_005[Grade];
             RhoMean = MaterialTimberHardwood.rhoMean[Grade];
             RhoK = MaterialTimberHardwood.rhoK[Grade];
             B0 = MaterialTimberHardwood.b0;
@@ -268,13 +274,13 @@ namespace StructuralDesignKitLibrary.Materials
 
         public static readonly Dictionary<string, double> g0_005 = new Dictionary<string, double>
         {
-            //According to DIN EN 1995-1-1/NA §NCI Zu 3.2 "Vollholz" (NA.7)  : G05 = 2/3 * Gmean
+            // EN 338:2016 Hardwood 5%-fractile stiffness ratio = 0.84 * Gmean (Germany_DIN dynamically evaluates 2/3 * Gmean in G0_005 getter)
 
             //Hardwood
-            {"D30", 690 * 2/3},
-            {"D35", 750 * 2/3},
-            {"D40", 810 * 2/3},
-            {"D60", 1060 * 2/3},
+            {"D30", 690 * 0.84},
+            {"D35", 750 * 0.84},
+            {"D40", 810 * 0.84},
+            {"D60", 1060 * 0.84},
 
         };
 

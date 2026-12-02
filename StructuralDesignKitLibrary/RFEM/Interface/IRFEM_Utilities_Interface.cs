@@ -1,5 +1,7 @@
-﻿using Dlubal.DynamPro;
+#if RFEM5_INSTALLED
+using Dlubal.DynamPro;
 using Dlubal.RFEM5;
+#endif
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System;
@@ -47,6 +49,7 @@ namespace StructuralDesignKitLibrary.RFEM
 		List<ModeShape> GetAllStandardizedDisplacement(T model, int NVC);
 
 
+#if RFEM5_INSTALLED
 		/// <summary>
 		/// Return a list of all FE nodes in the model
 		/// </summary>
@@ -54,6 +57,7 @@ namespace StructuralDesignKitLibrary.RFEM
 		/// <param name="NVC">NaturalVibrationCase index defined in RF-DynamPro</param>
 		/// <returns></returns>
 		List<FeMeshNode> GetFENodes(T model, int NVC);
+#endif
 
 
 

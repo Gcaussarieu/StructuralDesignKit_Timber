@@ -1,4 +1,4 @@
-﻿using StructuralDesignKitLibrary.Materials;
+using StructuralDesignKitLibrary.Materials;
 using StructuralDesignKitLibrary.Utilities;
 using System;
 using System.CodeDom;
@@ -49,6 +49,13 @@ namespace StructuralDesignKitLibrary.EC5
 			//Bulldog,
 			//Ring,
 			//...
+		}
+
+		public enum NationalAnnex
+		{
+			Standard,
+			Germany_DIN,
+			UK_BS
 		}
 
 		#region FireDesign

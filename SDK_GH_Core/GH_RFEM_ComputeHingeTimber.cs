@@ -225,7 +225,11 @@ namespace StructuralDesignKitGH_Core
 					foreach (var item in designSituationID)
 					{
 						design_situation D = model.get_design_situation(item.no);
-						if (D.design_situation_type == "DESIGN_SITUATION_TYPE_STR_PERMANENT_AND_TRANSIENT_6_10") designSituationULS.Add(item.no);
+						if (D.design_situation_type == "DESIGN_SITUATION_TYPE_STR_PERMANENT_AND_TRANSIENT_6_10" ||
+							D.design_situation_type == "DESIGN_SITUATION_TYPE_STR_PERMANENT_AND_TRANSIENT_6_10A_AND_6_10B")
+						{
+							designSituationULS.Add(item.no);
+						}
 					}
 
 
